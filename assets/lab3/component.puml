@@ -1,0 +1,76 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+skinparam componentStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 25
+
+actor "Заявитель" as Applicant
+actor "Волонтер" as Volunteer
+actor "Координатор" as Coordinator
+actor "Делопроизводитель" as Clerk
+
+component "Web-интерфейс" as WebUI
+
+component "Модуль\nавторизации и ролей" as Auth
+component "Модуль обработки\nзаявок" as RequestService
+component "Модуль мероприятий\nи регистрации" as EventService
+component "Модуль характеристик" as CharacteristicService
+
+component "AI-модуль" as AI {
+    component "Генерация таблицы\nзанятости" as AITable
+    component "Анализ участия\nволонтеров" as AIAnalysis
+    component "Формирование\nхарактеристик" as AICharacteristics
+}
+
+component "Модуль\nуведомлений" as Notification
+component "Модуль отчетности" as Report
+component "Модуль интеграции" as Integration
+
+database "База данных CRM" as DB
+
+cloud "ИСУ" as ISU
+cloud "Добро.рф" as Dobro
+cloud "Служба электронной почты" as Mail
+
+Applicant --> WebUI
+Volunteer --> WebUI
+Coordinator --> WebUI
+Clerk --> WebUI
+
+WebUI --> Auth
+
+WebUI --> RequestService
+WebUI --> EventService
+WebUI --> CharacteristicService
+WebUI --> Report
+
+RequestService --> DB
+EventService --> DB
+CharacteristicService --> DB
+
+RequestService --> Notification
+EventService --> Notification
+CharacteristicService --> Notification
+
+RequestService --> AI
+EventService --> AI
+AI --> DB
+
+AI --> AITable
+AI --> AIAnalysis
+AI --> AICharacteristics
+
+CharacteristicService --> AICharacteristics
+AICharacteristics --> CharacteristicService
+
+Report --> DB
+
+Integration --> DB
+Integration --> ISU
+Integration --> Dobro
+
+Notification --> Mail
+
+Auth --> ISU
+@enduml

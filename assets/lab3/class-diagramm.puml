@@ -1,0 +1,172 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 45
+
+skinparam classFontSize 10
+skinparam classAttributeFontSize 8
+skinparam classMethodFontSize 8
+skinparam ArrowFontSize 7
+
+abstract class "User" as User {
+  - ISU: int
+  - firstName: string
+  - secondName: string
+  - lastName: string
+  - email: string
+  - contact: string
+  + login(): bool
+}
+
+class "Applicant" as Applicant {
+  + createRequest(): int
+  + viewRequestStatus(requestId: int): string
+}
+
+class "Volunteer" as Volunteer {
+  - achievements: list<string>
+  + signUpForEvent(eventId: int): void
+  + viewAchievements(): list<string>
+}
+
+class "Coordinator" as Coordinator {
+  + createStaffingTable(eventId: int): int
+  + evaluateVolunteers(eventId: int): void
+  + reviewAIResult(resultId: int): void
+  + generateReports(): list<string>
+}
+
+class "Clerk" as Clerk {
+  + reviewRequest(requestId: int): void
+  + approveRequest(requestId: int): void
+  + assignCoordinator(requestId: int, coordinatorISU: int): void
+  + approveCharacteristics(eventId: int): void
+}
+
+class "VolunteerSupportRequest" as Request {
+  - id: int
+  - eventName: string
+  - description: string
+  - dateStart: DateTime
+  - dateEnd: DateTime
+  - organizerContact: string
+  - status: RequestStatus
+  - applicantISU: int
+  - coordinatorISU: int
+  + create(): int
+  + reject(reason: string): void
+}
+
+class "VolunteerRequirement" as Requirement {
+  - id: int
+  - requestId: int
+  - volunteersCount: int
+  - tasks: string
+  - skills: string
+  - timeStart: DateTime
+  - timeEnd: DateTime
+  - additionalRequirements: string
+}
+
+class "Event" as Event {
+  - id: int
+  - name: string
+  - description: string
+  - dateStart: DateTime
+  - dateEnd: DateTime
+  - requestLink: string
+  - organizerContact: string
+  - coordinatorISU: int
+  + createEvent(): int
+  + viewEventDetails(): string
+}
+
+class "StaffingTable" as StaffingTable {
+  - id: int
+  - eventId: int
+  - generatedByAI: bool
+  - status: string
+  + create(): int
+  + publish(): void
+}
+
+class "VolunteerAssignment" as Assignment {
+  - id: int
+  - staffingTableId: int
+  - volunteerISU: int
+  - task: string
+  - timeStart: DateTime
+  - timeEnd: DateTime
+  - status: string
+  + register(): void
+  + cancel(): void
+}
+
+class "Characteristic" as Characteristic {
+  - id: int
+  - volunteerISU: int
+  - eventId: int
+  - characteristicTypeId: int
+  - hoursCount: int
+  - feedbackFromCoordinator: float
+  - source: string
+  - approved: bool
+  + create(): void
+  + approve(): void
+}
+
+class "CharacteristicType" as CharacteristicType {
+  - id: int
+  - name: string
+  - coefficient: int
+  - description: string
+}
+
+class "AIService" as AIService {
+  + generateStaffingTable(requirement: VolunteerRequirement): StaffingTable
+  + analyzeParticipation(table: StaffingTable): string
+  + generateCharacteristics(table: StaffingTable): list<Characteristic>
+}
+
+class "AIResult" as AIResult {
+  - id: int
+  - type: string
+  - createdAt: DateTime
+  - inputData: string
+  - resultData: string
+  - status: string
+  + save(): void
+  + approve(): void
+}
+
+User <|-- Applicant
+User <|-- Volunteer
+User <|-- Coordinator
+User <|-- Clerk
+
+Applicant "1" --> "0..*" Request : submits
+Request "1" *-- "1..*" Requirement : contains
+Request "1" --> "0..1" Event : creates
+Request "0..1" --> "1" Coordinator : assigned to
+
+Event "1" --> "0..*" StaffingTable : has
+StaffingTable "1" *-- "0..*" Assignment : contains
+Volunteer "1" --> "0..*" Assignment : registers
+Coordinator "1" --> "0..*" StaffingTable : manages
+
+Event "1" --> "0..*" Characteristic : records
+Volunteer "1" --> "0..*" Characteristic : receives
+CharacteristicType "1" --> "0..*" Characteristic : defines
+
+AIService --> Requirement : analyzes
+AIService --> StaffingTable : generates
+AIService --> Assignment : analyzes
+AIService --> Characteristic : generates
+AIService --> AIResult : stores results
+
+Coordinator --> AIService : reviews results
+Clerk --> Characteristic : approves
+@enduml
