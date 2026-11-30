@@ -1,0 +1,41 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 50
+
+skinparam padding 20
+skinparam ArrowFontSize 9
+skinparam defaultTextAlignment center
+
+actor "Заявитель" as A
+actor "Волонтер" as V
+actor "Координатор" as C
+actor "Делопроизводитель" as D
+
+rectangle "CRM-система\nволонтерской деятельности" as S
+
+cloud "ИСУ" as ISU
+cloud "Добро.рф" as DOBRO
+cloud "Email" as MAIL
+rectangle "AI-модуль" as AI
+
+A --> S : Заявка
+S --> A : Статус
+
+V --> S : Запись /\nучастие
+S --> V : Мероприятия /\nрезультаты
+
+C --> S : Таблицы /\nхарактеристики
+S --> C : Данные /\nAI-результаты
+
+D --> S : Решения
+S --> D : Заявки /\nотчеты
+
+ISU <--> S : Пользователи /\nмероприятия
+DOBRO <--> S : Результаты
+S --> MAIL : Уведомления
+
+S --> AI : Требования /\nтаблицы
+AI --> S : Таблицы /\nхарактеристики
+@enduml

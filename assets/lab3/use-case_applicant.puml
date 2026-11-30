@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 25
+
+actor "Заявитель" as A
+
+rectangle "CRM-система" {
+    usecase "Авторизация" as U1
+    usecase "Подача заявки" as U2
+    usecase "Указать требования\nк волонтерам" as U3
+    usecase "Просмотр статуса\nзаявки" as U4
+    usecase "Получение уведомлений" as U5
+}
+
+A --> U1
+A --> U2
+A --> U4
+A --> U5
+
+U2 .> U3 : <<include>>
+@enduml

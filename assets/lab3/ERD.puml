@@ -1,0 +1,143 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 30
+skinparam entity {
+    BackgroundColor White
+    BorderColor Black
+}
+skinparam defaultFontSize 11
+
+left to right direction
+
+entity "users" as users {
+  * ISU : INT <<PK>>
+  --
+  * firstName : VARCHAR(45)
+  * secondName : VARCHAR(45)
+  * lastName : VARCHAR(45)
+  * email : VARCHAR(80)
+  contact : VARCHAR(80)
+}
+
+entity "roles" as roles {
+  * id : INT <<PK>>
+  --
+  * name : VARCHAR(50)
+}
+
+entity "user_roles" as user_roles {
+  * userISU : INT <<PK,FK>>
+  * roleId : INT <<PK,FK>>
+}
+
+entity "volunteer_support_requests" as requests {
+  * id : INT <<PK>>
+  --
+  * applicantISU : INT <<FK>>
+  * eventName : VARCHAR(150)
+  * description : VARCHAR(5000)
+  * dateStart : DATETIME
+  * dateEnd : DATETIME
+  * organizerContact : VARCHAR(150)
+  * status : VARCHAR(30)
+  * coordinatorISU : INT <<FK>>
+  * rejectionReason : VARCHAR(1000)
+}
+
+entity "volunteer_requirements" as requirements {
+  * id : INT <<PK>>
+  --
+  * requestId : INT <<FK>>
+  * volunteersCount : INT
+  * tasks : VARCHAR(5000)
+  * skills : VARCHAR(2000)
+  * timeStart : DATETIME
+  * timeEnd : DATETIME
+  * additionalRequirements : VARCHAR(5000)
+}
+
+entity "events" as events {
+  * id : INT <<PK>>
+  --
+  * requestId : INT <<FK>>
+  * name : VARCHAR(150)
+  * description : VARCHAR(5000)
+  * dateStart : DATETIME
+  * dateEnd : DATETIME
+  * requestLink : VARCHAR(200)
+  * organizerContact : VARCHAR(150)
+  * coordinatorISU : INT <<FK>>
+}
+
+entity "staffing_tables" as staffing_tables {
+  * id : INT <<PK>>
+  --
+  * eventId : INT <<FK>>
+  * generatedByAI : BOOLEAN
+  * status : VARCHAR(30)
+  * createdAt : DATETIME
+}
+
+entity "volunteer_assignments" as assignments {
+  * id : INT <<PK>>
+  --
+  * staffingTableId : INT <<FK>>
+  * volunteerISU : INT <<FK>>
+  * task : VARCHAR(1000)
+  * timeStart : DATETIME
+  * timeEnd : DATETIME
+  * status : VARCHAR(30)
+}
+
+entity "characteristic_types" as characteristic_types {
+  * id : INT <<PK>>
+  --
+  * name : VARCHAR(150)
+  * coefficient : INT
+  * description : VARCHAR(1000)
+}
+
+entity "characteristics" as characteristics {
+  * id : INT <<PK>>
+  --
+  * volunteerISU : INT <<FK>>
+  * eventId : INT <<FK>>
+  * characteristicTypeId : INT <<FK>>
+  * hoursCount : INT
+  * feedbackFromCoordinator : FLOAT
+  * source : VARCHAR(30)
+  * approved : BOOLEAN
+}
+
+entity "ai_results" as ai_results {
+  * id : INT <<PK>>
+  --
+  * eventId : INT <<FK>>
+  * resultType : VARCHAR(50)
+  * inputData : TEXT
+  * resultData : TEXT
+  * status : VARCHAR(30)
+  * createdAt : DATETIME
+}
+
+users ||--o{ user_roles : "has"
+roles ||--o{ user_roles : "defines"
+
+users ||--o{ requests : "submits"
+requests ||--o{ requirements : "contains"
+requests ||--o| events : "creates"
+
+users ||--o{ events : "coordinates"
+events ||--o{ staffing_tables : "has"
+staffing_tables ||--o{ assignments : "contains"
+users ||--o{ assignments : "registers"
+
+events ||--o{ characteristics : "has"
+users ||--o{ characteristics : "receives"
+characteristic_types ||--o{ characteristics : "defines"
+
+events ||--o{ ai_results : "produces"
+ai_results }o--|| staffing_tables : "may describe"
+ai_results }o--o{ characteristics : "may generate"
+@enduml
