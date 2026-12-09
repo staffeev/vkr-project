@@ -28,7 +28,7 @@ class "Applicant" as Applicant {
 
 class "Volunteer" as Volunteer {
   - achievements: list<string>
-  + signUpForEvent(eventId: int): void
+  + signUpForPosition(positionId: int): void
   + viewAchievements(): list<string>
 }
 
@@ -93,14 +93,25 @@ class "StaffingTable" as StaffingTable {
   + publish(): void
 }
 
-class "VolunteerAssignment" as Assignment {
+class "StaffingPosition" as StaffingPosition {
   - id: int
   - staffingTableId: int
-  - volunteerISU: int
   - task: string
   - timeStart: DateTime
   - timeEnd: DateTime
+  - requiredCount: int
   - status: string
+  + create(): int
+  + update(): void
+  + getAvailableCount(): int
+}
+
+class "VolunteerAssignment" as Assignment {
+  - id: int
+  - staffingPositionId: int
+  - volunteerISU: int
+  - status: string
+  - registeredAt: DateTime
   + register(): void
   + cancel(): void
 }
@@ -153,7 +164,8 @@ Request "1" --> "0..1" Event : creates
 Request "0..1" --> "1" Coordinator : assigned to
 
 Event "1" --> "0..*" StaffingTable : has
-StaffingTable "1" *-- "0..*" Assignment : contains
+StaffingTable "1" *-- "0..*" StaffingPosition : contains
+StaffingPosition "1" --> "0..*" Assignment : has registrations
 Volunteer "1" --> "0..*" Assignment : registers
 Coordinator "1" --> "0..*" StaffingTable : manages
 
@@ -163,7 +175,8 @@ CharacteristicType "1" --> "0..*" Characteristic : defines
 
 AIService --> Requirement : analyzes
 AIService --> StaffingTable : generates
-AIService --> Assignment : analyzes
+AIService --> StaffingPosition : generates
+AIService --> Assignment : analyzes participation
 AIService --> Characteristic : generates
 AIService --> AIResult : stores results
 

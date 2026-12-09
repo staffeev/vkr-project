@@ -1,13 +1,26 @@
 @startuml
-left to right direction
-skinparam linetype ortho
-skinparam nodesep 45
-skinparam ranksep 50
-
-skinparam padding 20
-skinparam ArrowFontSize 9
+!pragma layout elk
+skinparam shadowing false
+skinparam dpi 130
+skinparam actorStyle awesome
+skinparam defaultFontSize 15
+skinparam ArrowFontSize 13
 skinparam defaultTextAlignment center
-
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam rectangle {
+  RoundCorner 12
+  BackgroundColor #E8F1FF
+  BorderColor #3B6FB6
+}
+skinparam database {
+  BackgroundColor #FFF4D6
+  BorderColor #B58900
+}
+skinparam cloud {
+  BackgroundColor #E9F7EC
+  BorderColor #3C8D54
+}
 actor "Заявитель" as A
 actor "Волонтер" as V
 actor "Координатор" as C
@@ -18,18 +31,18 @@ rectangle "CRM-система\nволонтерской деятельности
 cloud "ИСУ" as ISU
 cloud "Добро.рф" as DOBRO
 cloud "Email" as MAIL
-rectangle "AI-модуль" as AI
+rectangle "AI-модуль" as AI #E9F7EC
 
-A --> S : Заявка
 S --> A : Статус
+S <-- A : Заявка
 
-V --> S : Запись /\nучастие
+S <-- V : Запись /\nучастие
 S --> V : Мероприятия /\nрезультаты
 
-C --> S : Таблицы /\nхарактеристики
+S <-- C : Таблицы /\nхарактеристики
 S --> C : Данные /\nAI-результаты
 
-D --> S : Решения
+S <-- D : Решения
 S --> D : Заявки /\nотчеты
 
 ISU <--> S : Пользователи /\nмероприятия

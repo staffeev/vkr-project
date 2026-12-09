@@ -79,15 +79,24 @@ entity "staffing_tables" as staffing_tables {
   * createdAt : DATETIME
 }
 
-entity "volunteer_assignments" as assignments {
+entity "staffing_positions" as positions {
   * id : INT <<PK>>
   --
   * staffingTableId : INT <<FK>>
-  * volunteerISU : INT <<FK>>
   * task : VARCHAR(1000)
   * timeStart : DATETIME
   * timeEnd : DATETIME
+  * requiredCount : INT
   * status : VARCHAR(30)
+}
+
+entity "volunteer_assignments" as assignments {
+  * id : INT <<PK>>
+  --
+  * staffingPositionId : INT <<FK>>
+  * volunteerISU : INT <<FK>>
+  * status : VARCHAR(30)
+  * registeredAt : DATETIME
 }
 
 entity "characteristic_types" as characteristic_types {
@@ -130,7 +139,8 @@ requests ||--o| events : "creates"
 
 users ||--o{ events : "coordinates"
 events ||--o{ staffing_tables : "has"
-staffing_tables ||--o{ assignments : "contains"
+staffing_tables ||--o{ positions : "contains"
+positions ||--o{ assignments : "has registrations"
 users ||--o{ assignments : "registers"
 
 events ||--o{ characteristics : "has"
