@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam nodesep 20
+skinparam ranksep 20
+
+actor "Координатор" as C
+
+rectangle "CRM-система" {
+    usecase "Авторизация" as U1
+    usecase "Просмотр мероприятий" as U2
+    usecase "Создание таблицы\nзанятости" as U3
+    usecase "Настройка таблицы" as U4
+    usecase "Контроль записей" as U5
+    usecase "Фиксация участия" as U6
+    usecase "Формирование\nхарактеристик" as U7
+    usecase "Проверка результата\nAI-модуля" as U8
+    usecase "Формирование отчетов" as U9
+}
+
+C --> U1
+C --> U2
+C --> U3
+C --> U5
+C --> U6
+C --> U7
+C --> U8
+C --> U9
+
+U4 .> U3 : <<extend>>
+U8 .> U7 : <<extend>>
+
+@enduml

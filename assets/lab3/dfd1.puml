@@ -1,0 +1,93 @@
+@startuml
+!pragma layout elk
+skinparam shadowing false
+skinparam dpi 130
+skinparam actorStyle awesome
+skinparam defaultFontSize 15
+skinparam ArrowFontSize 13
+skinparam defaultTextAlignment center
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam rectangle {
+  RoundCorner 12
+  BackgroundColor #E8F1FF
+  BorderColor #3B6FB6
+}
+skinparam database {
+  BackgroundColor #FFF4D6
+  BorderColor #B58900
+}
+skinparam cloud {
+  BackgroundColor #E9F7EC
+  BorderColor #3C8D54
+}
+actor "Заявитель" as A
+actor "Делопроизводитель" as D
+actor "Координатор" as C
+actor "Волонтер" as V
+
+' ==================================================
+' Процессы
+' ==================================================
+
+rectangle "P1\nОбработка заявок" as P1
+rectangle "P2\nМероприятия и\nтаблицы" as P2
+rectangle "P3\nЗапись и участие" as P3
+
+rectangle "P4\nAI: формирование\nтаблицы" as P4
+rectangle "P5\nAI: формирование\nхарактеристик" as P5
+rectangle "P6\nОтчеты и\nинтеграция" as P6
+
+' ==================================================
+' Хранилища
+' ==================================================
+
+database "D1\nПользователи" as D1
+database "D2\nЗаявки и\nмероприятия" as D2
+database "D3\nЗаписи и\nучастие" as D3
+database "D4\nХарактеристики" as D4
+database "D5\nAI-результаты" as D5
+database "D6\nТаблицы\nзанятости" as D6
+
+' ==================================================
+' Внешние системы
+' ==================================================
+
+cloud "ИСУ" as ISU
+cloud "Добро.рф" as DOBRO
+
+A --> P1 : Заявка
+D --> P1 : Решение
+P1 --> D : Уведомление
+P1 <--> D2 : Данные заявки
+P1 --> P2 : Утвержденная заявка
+P2 <--> D2 : Данные мероприятия
+C --> P2 : Корректировки
+P2 --> P4 : Требования заявки
+P4 --> D6 : Черновик таблицы
+P4 --> D5 : Результат AI
+D6 --> P2 : Черновик на проверку
+P2 --> C : Таблица на проверку
+C --> P2 : Проверка и правки
+P2 --> D6 : Опубликованная таблица
+P2 --> P3 : Свободные позиции
+V --> P3 : Выбор / отмена позиции
+P3 --> V : Позиции / статус
+P3 <--> D3 : Записи и участие
+D3 --> P5 : Данные участия
+D6 --> P5 : Таблица занятости
+P5 --> D5 : Результат AI
+P5 --> C : Черновик характеристик
+C --> P5 : Проверка и правки
+P5 --> D : Характеристики на утверждение
+D --> P5 : Решение
+P5 --> D4 : Утвержденные характеристики
+D1 --> P6 : Пользователи
+D2 --> P6 : Мероприятия
+D3 --> P6 : Участие
+D4 --> P6 : Характеристики
+P6 --> C : Отчеты
+P6 --> D : Отчеты / результаты передачи
+P6 --> ISU : Результаты деятельности
+P6 <--> DOBRO : Данные мероприятий
+@enduml
